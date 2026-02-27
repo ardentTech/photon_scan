@@ -1,6 +1,7 @@
 add_executable(app
         main.c
         freertos.c
+        gpio.c
         timer.c
         cmsis_os2.c
         stm32f7xx_it.c

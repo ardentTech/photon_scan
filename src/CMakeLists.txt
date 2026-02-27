@@ -1,10 +1,10 @@
 add_executable(app
         main.c
         freertos.c
+        cmsis_os2.c
         stm32f7xx_it.c
         stm32f7xx_hal_msp.c
         stm32f7xx_hal_timebase_tim.c
-        cmsis_os2.c
         sysmem.c
         syscalls.c
         startup_stm32f767xx.s

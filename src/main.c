@@ -49,6 +49,13 @@ const osThreadAttr_t defaultTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
+
+osThreadId_t blueLedTaskHandle;
+const osThreadAttr_t blueLedTask_attributes = {
+    .name = "blueLedTask",
+    .stack_size = 256 * 4,
+    .priority = (osPriority_t) osPriorityNormal1,
+  };
 /* USER CODE BEGIN PV */
 
 /* USER CODE END PV */
@@ -58,6 +65,8 @@ void SystemClock_Config(void);
 static void MPU_Config(void);
 static void MX_GPIO_Init(void);
 void StartDefaultTask(void *argument);
+void StartBlueLedTask(void *argument);
+void blue_led_toggle(void);
 
 /* USER CODE BEGIN PFP */
 
@@ -126,6 +135,7 @@ int main(void)
   /* Create the thread(s) */
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
+    blueLedTaskHandle = osThreadNew(StartBlueLedTask, NULL, &blueLedTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -325,6 +335,13 @@ void StartDefaultTask(void *argument)
   /* USER CODE END 5 */
 }
 
+void StartBlueLedTask(void *argument) {
+    while (1) {
+        blue_led_toggle();
+        osDelay(750);
+    }
+}
+
  /* MPU Configuration */
 
 void MPU_Config(void)
@@ -374,6 +391,10 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   /* USER CODE BEGIN Callback 1 */
 
   /* USER CODE END Callback 1 */
+}
+
+void blue_led_toggle(void) {
+    HAL_GPIO_TogglePin(GPIOB, LD2_Pin);
 }
 
 /**

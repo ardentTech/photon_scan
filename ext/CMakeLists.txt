@@ -23,7 +23,6 @@ target_sources(freertos PUBLIC
         ${FREERTOS_DIR}/Source/timers.c
         ${FREERTOS_DIR}/Source/portable/MemMang/heap_4.c
         ${FREERTOS_DIR}/Source/portable/GCC/ARM_CM7/r0p1/port.c
-        //${FREERTOS_DIR}/CMSIS/RTOS2/FreeRTOS/Source/cmsis_os2.c
 )
 
 # stm

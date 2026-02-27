@@ -1,0 +1,12 @@
+[submodule "ext/unity"]
+	path = ext/unity
+	url = https://github.com/ThrowTheSwitch/Unity.git
+[submodule "ext/stm"]
+	path = ext/stm
+	url = https://github.com/STMicroelectronics/STM32CubeF7.git
+[submodule "ext/freertos"]
+	path = ext/freertos
+	url = https://github.com/ARM-software/CMSIS-FreeRTOS.git
+[submodule "ext/cmsis6"]
+	path = ext/cmsis6
+	url = https://github.com/ARM-software/CMSIS_6.git

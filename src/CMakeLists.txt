@@ -1,0 +1,21 @@
+add_executable(app
+        main.c
+        freertos.c
+        stm32f7xx_it.c
+        stm32f7xx_hal_msp.c
+        stm32f7xx_hal_timebase_tim.c
+        cmsis_os2.c
+        sysmem.c
+        syscalls.c
+        startup_stm32f767xx.s
+)
+
+target_link_libraries(app PUBLIC freertos)
+target_link_libraries(app PUBLIC cmsis6)
+target_link_libraries(app PUBLIC stm)
+
+target_include_directories(app PUBLIC
+        ../inc
+)
+
+add_compile_definitions(USE_NUCLEO_64 USE_HAL_DRIVER STM32F767xx)

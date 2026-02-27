@@ -1,6 +1,7 @@
 add_executable(app
         main.c
         freertos.c
+        timer.c
         cmsis_os2.c
         stm32f7xx_it.c
         stm32f7xx_hal_msp.c

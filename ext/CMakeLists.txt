@@ -54,6 +54,10 @@ target_sources(stm PUBLIC
         stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_i2c.c
         stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_i2c_ex.c
         stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_exti.c
+        stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_uart.c
+        stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_uart_ex.c
+        stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_adc.c
+        stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_adc_ex.c
 )
 
 # unity

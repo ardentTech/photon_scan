@@ -1,30 +1,20 @@
-/* USER CODE BEGIN Header */
-/**
-  ******************************************************************************
-  * @file           : main.c
-  * @brief          : Main program body
-  ******************************************************************************
-  * @attention
-  *
-  * Copyright (c) 2026 STMicroelectronics.
-  * All rights reserved.
-  *
-  * This software is licensed under terms that can be found in the LICENSE file
-  * in the root directory of this software component.
-  * If no LICENSE file comes with this software, it is provided AS-IS.
-  *
-  ******************************************************************************
-  */
-/* USER CODE END Header */
-/* Includes ------------------------------------------------------------------*/
+#include <FreeRTOS.h>
+
 #include "main.h"
 #include "cmsis_os2.h"
 #include "clock.h"
+#include "dma.h"
 #include "gpio.h"
 #include "mpu.h"
 #include "timer.h"
+#include "uart.h"
+#include "semphr.h"
 
 TIM_HandleTypeDef htim3;
+SemaphoreHandle_t uartTxMutex;
+UART_HandleTypeDef huart3;
+DMA_HandleTypeDef hdma_adc1;
+ADC_HandleTypeDef hadc1;
 
 /* Definitions for defaultTask */
 osThreadId_t defaultTaskHandle;
@@ -80,19 +70,13 @@ int main(void)
 
   /* Configure the system clock */
     sysclock_init(Error_Handler);
-    tim3_init(Error_Handler);
     gpio_init();
+    dma_init();
+    tim3_init(Error_Handler);
+    uart_init(Error_Handler);
 
-  /* USER CODE BEGIN SysInit */
+    uartTxMutex = xSemaphoreCreateMutex();
 
-  /* USER CODE END SysInit */
-
-  /* Initialize all configured peripherals */
-  /* USER CODE BEGIN 2 */
-
-  /* USER CODE END 2 */
-
-  /* Init scheduler */
   osKernelInitialize();
 
   /* USER CODE BEGIN RTOS_MUTEX */

@@ -5,8 +5,10 @@ add_executable(app
         clock.c
         dma.c
         gpio.c
+        ldrquad.c
         mpu.c
         timer.c
+        scanner.c
         servo.c
         uart.c
         utils.c

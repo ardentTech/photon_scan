@@ -7,7 +7,9 @@ add_executable(app
         gpio.c
         mpu.c
         timer.c
+        servo.c
         uart.c
+        utils.c
         cmsis_os2.c
         stm32f7xx_it.c
         stm32f7xx_hal_msp.c

@@ -21,8 +21,8 @@
 TIM_HandleTypeDef htim3;
 SemaphoreHandle_t uartTxMutex;
 UART_HandleTypeDef huart3;
-DMA_HandleTypeDef hdma_adc1;
 ADC_HandleTypeDef hadc1;
+DMA_HandleTypeDef hdma_adc1;
 
 volatile Servo pan;
 volatile Servo tilt;
@@ -47,21 +47,21 @@ osThreadId_t blueLedTaskHandle;
 const osThreadAttr_t blue_led_task_attributes = {
     .name = "blueLedTask",
     .stack_size = 256 * 4,
-    .priority = (osPriority_t) osPriorityNormal2,
+    .priority = (osPriority_t) osPriorityNormal1,
 };
 
 osThreadId_t blueBtnTaskHandle;
 const osThreadAttr_t blue_btn_task_attributes = {
     .name = "blueBtnTask",
     .stack_size = 256 * 4,
-    .priority = (osPriority_t) osPriorityNormal2,
+    .priority = (osPriority_t) osPriorityNormal3,
 };
 
 osThreadId_t scanner_task_handle;
 const osThreadAttr_t scanner_task_attributes = {
     .name = "scanner_task",
     .stack_size = 256 * 4,
-    .priority = (osPriority_t) osPriorityNormal1,
+    .priority = (osPriority_t) osPriorityNormal2,
 };
 
 // prototypes
@@ -79,22 +79,20 @@ int main(void) {
     HAL_Init();
     sysclock_init(Error_Handler);
     gpio_init();
-    //dma_init();
+    dma_init();
     tim3_init(&htim3, Error_Handler);
     uart_init(&huart3, Error_Handler);
 
     uartTxMutex = xSemaphoreCreateMutex();
     pan = servo_init(&htim3, TIM_CHANNEL_1, 0, 180);
     tilt = servo_init(&htim3, TIM_CHANNEL_2, 90, 180);
-    servo_reset(&pan);
-    servo_reset(&tilt);
     osKernelInitialize();
 
     defaultTaskHandle = osThreadNew(start_default_task, NULL, &default_task_attributes);
     blueLedTaskHandle = osThreadNew(start_blue_led_task, NULL, &blue_led_task_attributes);
-    // scanner_init_task_handle = osThreadNew(scanner_init_task, NULL, &scanner_init_task_attributes);
-    // blueBtnTaskHandle = osThreadNew(blue_btn_task, NULL, &blue_btn_task_attributes);
-    // scanner_task_handle = osThreadNew(scanner_task, NULL, &scanner_task_attributes);
+    scanner_init_task_handle = osThreadNew(scanner_init_task, NULL, &scanner_init_task_attributes);
+    blueBtnTaskHandle = osThreadNew(blue_btn_task, NULL, &blue_btn_task_attributes);
+    scanner_task_handle = osThreadNew(scanner_task, NULL, &scanner_task_attributes);
 
     printf("start scheduler...\r\n");
     osKernelStart();
@@ -102,7 +100,7 @@ int main(void) {
 }
 
 void scanner_init_task(void *argument) {
-    adc_init(Error_Handler);
+    adc_init(&hadc1, Error_Handler);
     ldrquad = (LdrQuad) { .adc = &hadc1, .buffer = {0} };
     scanner = scanner_init(&ldrquad, &pan, &tilt);
     // TODO i think this will kick off an ADC conversion, so might want to move into scanner

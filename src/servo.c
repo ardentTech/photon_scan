@@ -1,6 +1,5 @@
 #include "servo.h"
 #include "utils.h"
-#include <stdio.h>
 
 #define MIN_ANGLE 0
 #define MAX_ANGLE 180
@@ -17,7 +16,6 @@ Servo servo_init(
 		const uint8_t min,
 		const uint8_t max
 ) {
-    printf("servo_init\r\n");
 	const Servo servo = (Servo) {
 		.timer = timer,
 		.channel = channel,
@@ -49,7 +47,6 @@ void servo_reset(volatile Servo *servo) {
 
 // rotates a servo to a specific angle
 void servo_rotate(volatile Servo *servo, const uint8_t angle) {
-    printf("servo_rotate: %d\r\n", angle);
 	uint16_t new_pos = angle_to_pulse(angle);
 	if (new_pos < servo->min) {
 		new_pos = servo->min;

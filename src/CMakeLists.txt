@@ -11,7 +11,6 @@ add_executable(app
         scanner.c
         servo.c
         uart.c
-        utils.c
         cmsis_os2.c
         system_stm32f7xx.c
         stm32f7xx_it.c
@@ -25,6 +24,8 @@ add_executable(app
 target_link_libraries(app PUBLIC freertos)
 target_link_libraries(app PUBLIC cmsis6)
 target_link_libraries(app PUBLIC stm)
+target_link_libraries(app PUBLIC utils_lib)
+
 
 target_include_directories(app PUBLIC
         ../inc

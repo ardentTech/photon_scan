@@ -2,7 +2,7 @@
 #include "stm32f7xx_hal.h"
 #include "stm32f7xx_hal_rcc.h"
 
-void sysclock_init(void (*Error_Handler)(void)) {
+void sysclock_init(void (*error_handler)(void)) {
     RCC_OscInitTypeDef RCC_OscInitStruct = {0};
     RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
 
@@ -19,7 +19,7 @@ void sysclock_init(void (*Error_Handler)(void)) {
     RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
     RCC_OscInitStruct.PLL.PLLState = RCC_PLL_NONE;
     if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) {
-        Error_Handler();
+        error_handler();
     }
 
     /** Initializes the CPU, AHB and APB buses clocks
@@ -32,6 +32,6 @@ void sysclock_init(void (*Error_Handler)(void)) {
     RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
     if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK) {
-        Error_Handler();
+        error_handler();
     }
 }

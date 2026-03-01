@@ -1,22 +1,24 @@
 #include "servo.h"
 #include "utils.h"
+#include <stdio.h>
 
 #define MIN_ANGLE 0
 #define MAX_ANGLE 180
 #define MIN_PULSE 500
 #define MAX_PULSE 2500
 
-uint16_t angle_to_pulse(const uint16_t angle);
-uint16_t pulse_to_angle(const uint16_t pulse);
+uint16_t angle_to_pulse(uint16_t angle);
+uint16_t pulse_to_angle(uint16_t pulse);
 
 // initializes a servo
 Servo servo_init(
 		TIM_HandleTypeDef *timer,
 		const uint32_t channel,
-		uint8_t min,
-		uint8_t max
+		const uint8_t min,
+		const uint8_t max
 ) {
-	Servo servo = (Servo) {
+    printf("servo_init\r\n");
+	const Servo servo = (Servo) {
 		.timer = timer,
 		.channel = channel,
 		.min = angle_to_pulse(min),
@@ -36,7 +38,7 @@ uint16_t pulse_to_angle(const uint16_t pulse) {
 }
 
 // returns the current servo position as an angle
-uint8_t servo_angle(volatile Servo *servo) {
+uint8_t servo_angle(const volatile Servo *servo) {
 	return pulse_to_angle(servo->pos);
 }
 
@@ -46,7 +48,8 @@ void servo_reset(volatile Servo *servo) {
 }
 
 // rotates a servo to a specific angle
-void servo_rotate(volatile Servo *servo, uint8_t angle) {
+void servo_rotate(volatile Servo *servo, const uint8_t angle) {
+    printf("servo_rotate: %d\r\n", angle);
 	uint16_t new_pos = angle_to_pulse(angle);
 	if (new_pos < servo->min) {
 		new_pos = servo->min;

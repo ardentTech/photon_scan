@@ -13,6 +13,7 @@ add_executable(app
         uart.c
         utils.c
         cmsis_os2.c
+        system_stm32f7xx.c
         stm32f7xx_it.c
         stm32f7xx_hal_msp.c
         stm32f7xx_hal_timebase_tim.c

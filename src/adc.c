@@ -4,7 +4,7 @@
 
 extern ADC_HandleTypeDef hadc1;
 
-void adc_init(void (* Error_Handler)(void)) {
+void adc_init(void (* error_handler)(void)) {
 
 	/* USER CODE BEGIN ADC1_Init 0 */
 
@@ -32,7 +32,7 @@ void adc_init(void (* Error_Handler)(void)) {
 	hadc1.Init.EOCSelection = ADC_EOC_SINGLE_CONV;
 	if (HAL_ADC_Init(&hadc1) != HAL_OK)
 	{
-		Error_Handler();
+		error_handler();
 	}
 
 	/** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
@@ -42,7 +42,7 @@ void adc_init(void (* Error_Handler)(void)) {
 	sConfig.SamplingTime = ADC_SAMPLETIME_3CYCLES;
 	if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
 	{
-		Error_Handler();
+		error_handler();
 	}
 
 	/** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
@@ -50,7 +50,7 @@ void adc_init(void (* Error_Handler)(void)) {
 	sConfig.Rank = ADC_REGULAR_RANK_2;
 	if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
 	{
-		Error_Handler();
+		error_handler();
 	}
 
 	/** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
@@ -58,7 +58,7 @@ void adc_init(void (* Error_Handler)(void)) {
 	sConfig.Rank = ADC_REGULAR_RANK_3;
 	if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
 	{
-		Error_Handler();
+		error_handler();
 	}
 
 	/** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
@@ -66,7 +66,7 @@ void adc_init(void (* Error_Handler)(void)) {
 	sConfig.Rank = ADC_REGULAR_RANK_4;
 	if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
 	{
-		Error_Handler();
+		error_handler();
 	}
 	/* USER CODE BEGIN ADC1_Init 2 */
 

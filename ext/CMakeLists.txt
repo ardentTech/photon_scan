@@ -38,7 +38,7 @@ target_compile_definitions(stm INTERFACE
         STM32F767xx
 )
 target_sources(stm PUBLIC
-        stm/Drivers/CMSIS/Device/ST/STM32F7xx/Source/Templates/system_stm32f7xx.c
+        #stm/Drivers/CMSIS/Device/ST/STM32F7xx/Source/Templates/system_stm32f7xx.c
         stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal.c
         stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_tim.c
         stm/Drivers/STM32F7xx_HAL_Driver/Src/stm32f7xx_hal_tim_ex.c

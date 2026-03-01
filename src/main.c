@@ -30,7 +30,7 @@ volatile LdrQuad ldrquad;
 volatile Scanner scanner;
 
 osThreadId_t defaultTaskHandle;
-const osThreadAttr_t defaultTask_attributes = {
+const osThreadAttr_t default_task_attributes = {
     .name = "defaultTask",
     .stack_size = 256 * 4,
     .priority = (osPriority_t) osPriorityNormal,
@@ -43,8 +43,15 @@ const osThreadAttr_t scanner_init_task_attributes = {
     .priority = (osPriority_t) osPriorityHigh,
 };
 
+osThreadId_t blueLedTaskHandle;
+const osThreadAttr_t blue_led_task_attributes = {
+    .name = "blueLedTask",
+    .stack_size = 256 * 4,
+    .priority = (osPriority_t) osPriorityNormal2,
+};
+
 osThreadId_t blueBtnTaskHandle;
-const osThreadAttr_t blueBtnTask_attributes = {
+const osThreadAttr_t blue_btn_task_attributes = {
     .name = "blueBtnTask",
     .stack_size = 256 * 4,
     .priority = (osPriority_t) osPriorityNormal2,
@@ -58,8 +65,8 @@ const osThreadAttr_t scanner_task_attributes = {
 };
 
 // prototypes
-void StartDefaultTask(void *argument);
-void StartBlueLedTask(void *argument);
+void start_default_task(void *argument);
+void start_blue_led_task(void *argument);
 void blue_btn_task(void *argument);
 void blue_led_toggle(void);
 void green_led_toggle(void);
@@ -72,17 +79,22 @@ int main(void) {
     HAL_Init();
     sysclock_init(Error_Handler);
     gpio_init();
-    dma_init();
-    tim3_init(Error_Handler);
-    uart_init(Error_Handler);
+    //dma_init();
+    tim3_init(&htim3, Error_Handler);
+    uart_init(&huart3, Error_Handler);
 
     uartTxMutex = xSemaphoreCreateMutex();
+    pan = servo_init(&htim3, TIM_CHANNEL_1, 0, 180);
+    tilt = servo_init(&htim3, TIM_CHANNEL_2, 90, 180);
+    servo_reset(&pan);
+    servo_reset(&tilt);
     osKernelInitialize();
 
-    defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
-    scanner_init_task_handle = osThreadNew(scanner_init_task, NULL, &scanner_init_task_attributes);
-    blueBtnTaskHandle = osThreadNew(blue_btn_task, NULL, &blueBtnTask_attributes);
-    scanner_task_handle = osThreadNew(scanner_task, NULL, &scanner_task_attributes);
+    defaultTaskHandle = osThreadNew(start_default_task, NULL, &default_task_attributes);
+    blueLedTaskHandle = osThreadNew(start_blue_led_task, NULL, &blue_led_task_attributes);
+    // scanner_init_task_handle = osThreadNew(scanner_init_task, NULL, &scanner_init_task_attributes);
+    // blueBtnTaskHandle = osThreadNew(blue_btn_task, NULL, &blue_btn_task_attributes);
+    // scanner_task_handle = osThreadNew(scanner_task, NULL, &scanner_task_attributes);
 
     printf("start scheduler...\r\n");
     osKernelStart();
@@ -90,14 +102,11 @@ int main(void) {
 }
 
 void scanner_init_task(void *argument) {
-    //blue_led_toggle();
     adc_init(Error_Handler);
-    //vTaskDelay(1000 / portTICK_PERIOD_MS);
     ldrquad = (LdrQuad) { .adc = &hadc1, .buffer = {0} };
     scanner = scanner_init(&ldrquad, &pan, &tilt);
     // TODO i think this will kick off an ADC conversion, so might want to move into scanner
     ldrquad_start_dma(scanner.ldrquad);
-    //red_led_toggle();
     vTaskDelete(NULL);
 }
 
@@ -106,7 +115,6 @@ void blue_btn_task(void *argument) {
     while (1) {
         notification = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         if (notification) {
-            //blue_led_toggle();
             if (scanner.state == BUSY) {
                 scanner_cancel(&scanner);
             } else {
@@ -137,7 +145,6 @@ void scanner_task(void *argument) {
         if (notification) {
             scanner_analyze(&scanner);
 
-            //red_led_toggle();
             switch (scanner.state) {
                 case BUSY:
                     vTaskDelay(500 / portTICK_PERIOD_MS);
@@ -147,7 +154,6 @@ void scanner_task(void *argument) {
                     printf("DONE\r\n");
                     printf("min: %d\r\n", scanner.result.min);
                     printf("max: %d\r\n", scanner.result.max);
-                    // TODO need switch+led for light mode vs dark mode
                     // TODO move servos to position of min/max
                     break;
                 default:
@@ -157,13 +163,13 @@ void scanner_task(void *argument) {
     }
 }
 
-void StartDefaultTask(void *argument) {
+void start_default_task(void *argument) {
     while (1) {
         osDelay(1);
     }
 }
 
-void StartBlueLedTask(void *argument) {
+void start_blue_led_task(void *argument) {
     while (1) {
         blue_led_toggle();
         osDelay(750);
@@ -172,7 +178,6 @@ void StartBlueLedTask(void *argument) {
 
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {
     if (hadc == &hadc1) {
-        //green_led_toggle();
         BaseType_t xHigherPriorityTaskWoken = pdFALSE;
         // Notify the thread so it will wake up when the ISR is complete
         vTaskNotifyGiveFromISR(scanner_task_handle, &xHigherPriorityTaskWoken);
@@ -203,6 +208,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
 }
 
 void Error_Handler(void) {
+    red_led_toggle();
     __disable_irq();
     while (1) { }
 }

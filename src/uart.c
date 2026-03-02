@@ -1,7 +1,6 @@
 #include "uart.h"
 
-// extern UART_HandleTypeDef huart3;
-
+// Initializes UART3.
 void uart_init(UART_HandleTypeDef *huart3, void (*error_handler)(void)) {
     huart3->Instance = USART3;
     huart3->Init.BaudRate = 115200;

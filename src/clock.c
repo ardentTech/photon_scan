@@ -2,6 +2,7 @@
 #include "stm32f7xx_hal.h"
 #include "stm32f7xx_hal_rcc.h"
 
+// Initializes the system clock.
 void sysclock_init(void (*error_handler)(void)) {
     RCC_OscInitTypeDef RCC_OscInitStruct = {0};
     RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};

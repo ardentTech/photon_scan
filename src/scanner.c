@@ -30,6 +30,7 @@ Step sequence[STEPS_PER_SEQUENCE] = {
 };
 volatile Step *next_step = NULL;
 
+// Analyzes the last LDR readings and updates min/max records (if necessary).
 void scanner_analyze(volatile Scanner *scanner) {
 	LdrQuadReading last_reading = ldrquad_raw_reading(scanner->ldrquad);
 	uint16_t avg_reading = ldrquad_avg_reading(&last_reading);
@@ -43,6 +44,7 @@ void scanner_analyze(volatile Scanner *scanner) {
 	}
 }
 
+// Initializes the scannet.
 Scanner scanner_init(volatile LdrQuad *ldrquad, volatile Servo *pan, volatile Servo *tilt) {
 	Scanner scanner = {
 			.ldrquad = ldrquad,
@@ -51,9 +53,9 @@ Scanner scanner_init(volatile LdrQuad *ldrquad, volatile Servo *pan, volatile Se
 			.tilt = tilt,
 			.result = (ScanResult) {
 				.min = UINT16_MAX,
-						.min_pos = { 0, 0 },
-						.max = 0,
-						.max_pos = { 0, 0 },
+				.min_pos = { 0, 0 },
+				.max = 0,
+				.max_pos = { 0, 0 },
 			}
 	};
 	// TODO smooth these out
@@ -62,6 +64,7 @@ Scanner scanner_init(volatile LdrQuad *ldrquad, volatile Servo *pan, volatile Se
 	return scanner;
 }
 
+// Starts the scanner by initializing the sequence and taking the first step.
 void scanner_start(volatile Scanner *scanner) {
 	scanner->result = (ScanResult) {
 		.min = UINT16_MAX,
@@ -74,6 +77,7 @@ void scanner_start(volatile Scanner *scanner) {
 	scanner_step(scanner);
 }
 
+// Executes one step of the scanner sequence.
 void scanner_step(volatile Scanner *scanner) {
 	if (next_step != NULL) {
 		step(scanner, *next_step);
@@ -86,11 +90,13 @@ void scanner_step(volatile Scanner *scanner) {
 	}
 }
 
+// Cancels the execution of the scanner sequence.
 void scanner_cancel(volatile Scanner *scanner) {
 	next_step = NULL;
 	scanner->state = CANCELLED;
 }
 
+// Rotates the servos based upon a step.
 static void step(volatile Scanner *scanner, Step step) {
 	switch (step) {
 	case PAN_FORWARD:
@@ -108,10 +114,12 @@ static void step(volatile Scanner *scanner, Step step) {
 	}
 }
 
+// Increases the angle of rotation for a servo.
 static void servo_forward(volatile Servo *servo) {
 	servo_rotate(servo, servo_angle(servo) + DEGREES_PER_STEP);
 }
 
+// Decreases the angle of rotation for a servo.
 static void servo_reverse(volatile Servo *servo) {
 	servo_rotate(servo, servo_angle(servo) - DEGREES_PER_STEP);
 }

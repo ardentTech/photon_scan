@@ -1,6 +1,5 @@
 add_executable(app
         main.c
-        freertos.c
         adc.c
         clock.c
         dma.c

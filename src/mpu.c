@@ -2,6 +2,7 @@
 #include "stm32f7xx_hal.h"
 #include "stm32f7xx_hal_cortex.h"
 
+// Configures the memory protection unit.
 void mpu_config(void) {
     MPU_Region_InitTypeDef MPU_InitStruct = {0};
 

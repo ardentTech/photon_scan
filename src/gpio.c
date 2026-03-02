@@ -2,6 +2,7 @@
 #include "stm32f7xx_hal.h"
 #include "stm32f7xx_hal_gpio.h"
 
+// Initializes the GPIO pins.
 void gpio_init(void) {
     GPIO_InitTypeDef GPIO_InitStruct = {0};
 

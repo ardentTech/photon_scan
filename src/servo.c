@@ -26,6 +26,7 @@ Servo servo_init(
 	return servo;
 }
 
+// converts an angle to a pulse width
 uint16_t angle_to_pulse(const uint16_t angle) {
 	return map(angle, MIN_ANGLE, MAX_ANGLE, MIN_PULSE, MAX_PULSE);
 }
@@ -42,12 +43,13 @@ uint8_t servo_angle(const volatile Servo *servo) {
 
 // resets a servo to its neutral position
 void servo_reset(volatile Servo *servo) {
-	servo_rotate(servo, MAX_ANGLE / 2);
+	servo_rotate(servo, (servo->min + servo->max) / 2);
 }
 
 // rotates a servo to a specific angle
 void servo_rotate(volatile Servo *servo, const uint8_t angle) {
 	uint16_t new_pos = angle_to_pulse(angle);
+    // constrain to available range (if needed)
 	if (new_pos < servo->min) {
 		new_pos = servo->min;
 	} else if (new_pos > servo->max) {

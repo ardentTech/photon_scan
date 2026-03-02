@@ -2,6 +2,7 @@
 
 extern void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 
+// Initializes TIM3.
 void tim3_init(TIM_HandleTypeDef *htim3, void (*error_handler)(void)) {
     TIM_MasterConfigTypeDef sMasterConfig = {0};
     TIM_OC_InitTypeDef sConfigOC = {0};

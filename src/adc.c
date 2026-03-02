@@ -1,5 +1,6 @@
 #include "adc.h"
 
+// Initializes ADC1.
 void adc_init(ADC_HandleTypeDef *hadc1, void (* error_handler)(void)) {
 	ADC_ChannelConfTypeDef sConfig = {0};
 

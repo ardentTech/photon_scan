@@ -54,8 +54,8 @@ adding and/or modifying features by providing a sane baseline.
 - [ ] const args
 - [ ] is MPU needed?
 - [ ] diagrams (context, block, organigram and layering)
-- [ ] move servos to min/max at sequence end
-- [ ] rotary encoders
+- [x] move servos to min/max at sequence end
+- [ ] integrate rotary encoders
 - [ ] manual + auto modes
 - [ ] servo easing
 - [ ] real-time tracking

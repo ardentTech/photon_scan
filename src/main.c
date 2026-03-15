@@ -152,7 +152,8 @@ void scanner_task(void *argument) {
                     printf("DONE\r\n");
                     printf("min: %d\r\n", scanner.result.min);
                     printf("max: %d\r\n", scanner.result.max);
-                    // TODO move servos to position of min/max
+                    servo_rotate(scanner.pan, scanner.result.max_pos.pan);
+                    servo_rotate(scanner.tilt, scanner.result.max_pos.tilt);
                     break;
                 default:
                     break;

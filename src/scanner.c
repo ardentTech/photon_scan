@@ -1,4 +1,5 @@
 #include "scanner.h"
+#include "easing.h"
 
 #define STEPS_PER_SEQUENCE 65
 #define DEGREES_PER_STEP   18
@@ -10,8 +11,8 @@ typedef enum {
 	TILT_REVERSE,
 } Step;
 
-static void servo_forward(volatile Servo *servo);
-static void servo_reverse(volatile Servo *servo);
+static void servo_forward(volatile Servo *servo, TickType_t (*ticker)());
+static void servo_reverse(volatile Servo *servo, TickType_t (*ticker)());
 static void step(volatile Scanner *scanner, Step step);
 
 Step sequence[STEPS_PER_SEQUENCE] = {
@@ -45,11 +46,12 @@ void scanner_analyze(volatile Scanner *scanner) {
 }
 
 // Initializes the scannet.
-Scanner scanner_init(volatile LdrQuad *ldrquad, volatile Servo *pan, volatile Servo *tilt) {
+Scanner scanner_init(volatile LdrQuad *ldrquad, volatile Servo *pan, volatile Servo *tilt, TickType_t (*ticker)()) {
 	Scanner scanner = {
 			.ldrquad = ldrquad,
 			.pan = pan,
 			.state = INIT,
+	        .ticker = ticker,
 			.tilt = tilt,
 			.result = (ScanResult) {
 				.min = UINT16_MAX,
@@ -100,26 +102,28 @@ void scanner_cancel(volatile Scanner *scanner) {
 static void step(volatile Scanner *scanner, Step step) {
 	switch (step) {
 	case PAN_FORWARD:
-		servo_forward(scanner->pan);
+		servo_forward(scanner->pan, scanner->ticker);
 		break;
 	case PAN_REVERSE:
-		servo_reverse(scanner->pan);
+		servo_reverse(scanner->pan, scanner->ticker);
 		break;
 	case TILT_FORWARD:
-		servo_forward(scanner->tilt);
+		servo_forward(scanner->tilt, scanner->ticker);
 		break;
 	case TILT_REVERSE:
-		servo_reverse(scanner->tilt);
+		servo_reverse(scanner->tilt, scanner->ticker);
 		break;
 	}
 }
 
 // Increases the angle of rotation for a servo.
-static void servo_forward(volatile Servo *servo) {
-	servo_rotate(servo, servo_angle(servo) + DEGREES_PER_STEP);
+static void servo_forward(volatile Servo *servo, TickType_t (*ticker)()) {
+	//servo_rotate(servo, servo_angle(servo) + DEGREES_PER_STEP);
+    servo_ease_to(servo, servo_angle(servo) + DEGREES_PER_STEP, 5000, cubic, ticker);
 }
 
 // Decreases the angle of rotation for a servo.
-static void servo_reverse(volatile Servo *servo) {
-	servo_rotate(servo, servo_angle(servo) - DEGREES_PER_STEP);
+static void servo_reverse(volatile Servo *servo, TickType_t (*ticker)()) {
+	//servo_rotate(servo, servo_angle(servo) - DEGREES_PER_STEP);
+    servo_ease_to(servo, servo_angle(servo) - DEGREES_PER_STEP, 5000, cubic, ticker);
 }

@@ -8,6 +8,7 @@
 #include "cmsis_os2.h"
 #include "clock.h"
 #include "dma.h"
+#include "easing.h"
 #include "gpio.h"
 #include "mpu.h"
 #include "timer.h"
@@ -73,6 +74,7 @@ void green_led_toggle(void);
 void red_led_toggle(void);
 void scanner_task(void *argument);
 void scanner_init_task(void *argument);
+TickType_t ticks_to_ms(void);
 
 int main(void) {
     mpu_config();
@@ -102,7 +104,7 @@ int main(void) {
 void scanner_init_task(void *argument) {
     adc_init(&hadc1, Error_Handler);
     ldrquad = (LdrQuad) { .adc = &hadc1, .buffer = {0} };
-    scanner = scanner_init(&ldrquad, &pan, &tilt);
+    scanner = scanner_init(&ldrquad, &pan, &tilt, ticks_to_ms);
     // TODO i think this will kick off an ADC conversion, so might want to move into scanner
     ldrquad_start_dma(scanner.ldrquad);
     vTaskDelete(NULL);
@@ -113,16 +115,18 @@ void blue_btn_task(void *argument) {
     while (1) {
         notification = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         if (notification) {
-            if (scanner.state == BUSY) {
-                scanner_cancel(&scanner);
-            } else {
-                scanner_start(&scanner);
-            }
+            servo_ease_to(scanner.pan, 120, 200, cubic, scanner.ticker);
+            // if (scanner.state == BUSY) {
+            //     scanner_cancel(&scanner);
+            // } else {
+            //     scanner_start(&scanner);
+            // }
         }
     }
 }
 
 void blue_led_toggle(void) {
+    //printf("%lu\r\n", ticks_to_ms());
     HAL_GPIO_TogglePin(GPIOB, LD2_Pin);
 }
 
@@ -149,11 +153,9 @@ void scanner_task(void *argument) {
                     scanner_step(&scanner);
                     break;
                 case DONE:
-                    printf("DONE\r\n");
-                    printf("min: %d\r\n", scanner.result.min);
-                    printf("max: %d\r\n", scanner.result.max);
-                    servo_rotate(scanner.pan, scanner.result.max_pos.pan);
-                    servo_rotate(scanner.tilt, scanner.result.max_pos.tilt);
+                    printf("min: %d, max: %d\r\n", scanner.result.min, scanner.result.max);
+                    // servo_rotate(scanner.pan, scanner.result.max_pos.pan);
+                    // servo_rotate(scanner.tilt, scanner.result.max_pos.tilt);
                     break;
                 default:
                     break;
@@ -171,8 +173,12 @@ void start_default_task(void *argument) {
 void start_blue_led_task(void *argument) {
     while (1) {
         blue_led_toggle();
-        osDelay(750);
+        osDelay(pdTICKS_TO_MS(750));
     }
+}
+
+TickType_t ticks_to_ms(void) {
+    return pdTICKS_TO_MS(xTaskGetTickCount());
 }
 
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {

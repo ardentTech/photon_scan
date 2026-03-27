@@ -3,6 +3,7 @@ add_executable(app
         adc.c
         clock.c
         dma.c
+        easing.c
         gpio.c
         ldrquad.c
         mpu.c
@@ -24,6 +25,7 @@ target_link_libraries(app PUBLIC freertos)
 target_link_libraries(app PUBLIC cmsis6)
 target_link_libraries(app PUBLIC stm)
 target_link_libraries(app PUBLIC utils_lib)
+target_link_libraries(app PUBLIC m)
 
 
 target_include_directories(app PUBLIC

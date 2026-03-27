@@ -34,11 +34,12 @@ typedef struct {
 	volatile LdrQuad *ldrquad;
 	volatile Servo *pan;
 	ScannerState state;
+    TickType_t (*ticker)();
 	volatile Servo *tilt;
 	ScanResult result;
 } Scanner;
 
-Scanner scanner_init(volatile LdrQuad *ldrquad, volatile Servo *pan, volatile Servo *tilt);
+Scanner scanner_init(volatile LdrQuad *ldrquad, volatile Servo *pan, volatile Servo *tilt, TickType_t (*ticker)());
 void scanner_start(volatile Scanner *scanner);
 void scanner_cancel(volatile Scanner *scanner);
 void scanner_step(volatile Scanner *scanner);

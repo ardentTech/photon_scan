@@ -1,4 +1,8 @@
 #include "servo.h"
+
+#include <stdbool.h>
+#include <stdio.h>
+
 #include "utils.h"
 
 #define MIN_ANGLE 0
@@ -39,6 +43,41 @@ uint16_t pulse_to_angle(const uint16_t pulse) {
 // returns the current servo position as an angle
 uint8_t servo_angle(const volatile Servo *servo) {
 	return pulse_to_angle(servo->pos);
+}
+
+// TODO handle pos/neg angles?
+void servo_ease_to(
+        volatile Servo *servo,
+        const uint8_t target_angle,
+        const uint64_t duration_ms,
+        double (*easing_function)(double),
+        TickType_t (*ticker)()
+    ) {
+    uint32_t ms_since_start = 0;
+    //double x = 0.0;
+    const uint8_t start_angle = servo_angle(servo);
+    uint8_t next_angle = 0;
+    const TickType_t ms_at_start = ticker();
+    //printf("ms_at_start: %lu\r\n", ms_at_start);
+
+    //printf("\r\n");
+    while (true) {
+        ms_since_start = ticker() - ms_at_start;
+        //printf("ms since start: %lu\r\n", ms_since_start);
+        if (ms_since_start >= duration_ms) {
+            //next_angle = target_angle;
+            //printf("breaking loop...\r\n");
+            break;
+        }
+        //x = (double) ms_since_start / (double) duration_ms;
+        next_angle = start_angle + (uint8_t) (easing_function((double) ms_since_start / (double) duration_ms) * (double) target_angle);
+        //printf("x: %.2f, next_angle: %d\r\n", x, next_angle);
+        // TODO validate stays within range
+        //printf("x: %.2f, ms_since_start: %d, next_angle: %d\r\n", x, ms_since_start, next_angle);
+        servo_rotate(servo, next_angle);
+    }
+    //printf("x: %.2f, ms_since_start: %d, next_angle: %d\r\n", x, ms_since_start, target_angle);
+    servo_rotate(servo, target_angle);
 }
 
 // resets a servo to its neutral position

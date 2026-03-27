@@ -30,7 +30,7 @@ generation system.
 - A user can press the on-board blue button to start a new servo sequence or cancel a running one.
 
 ### Logging ###
-Crude logging is implemented over UART3.
+Logging is implemented over UART3.
 
 ## History
 This project was my first foray into the STM32 world, and started with a [Nucleo-C031C6](https://www.digikey.com/en/products/detail/stmicroelectronics/NUCLEO-C031C6/17083790)
@@ -51,13 +51,14 @@ adding and/or modifying features by providing a sane baseline.
 - [x] utils lib + unit tests
 - [x] README
 - [x] comments
+- [ ] record a video
 - [ ] const args
 - [ ] is MPU needed?
 - [ ] diagrams (context, block, organigram and layering)
 - [x] move servos to min/max at sequence end
 - [ ] integrate rotary encoders
 - [ ] manual + auto modes
-- [ ] servo easing
+- [x] servo easing
 - [ ] real-time tracking
 - [ ] further improve rotary encoder bounce handling
 - [ ] solar power generation system

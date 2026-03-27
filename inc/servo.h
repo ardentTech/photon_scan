@@ -2,6 +2,7 @@
 #define INC_SERVO_H_
 
 #include <stdint.h>
+#include <FreeRTOS.h>
 #include "stm32f7xx_hal.h"
 #include "stm32f7xx_hal_tim.h"
 
@@ -14,14 +15,21 @@ typedef struct {
 	uint16_t pos;
 } Servo;
 
+uint8_t servo_angle(const volatile Servo *servo);
+void servo_ease_to(
+    volatile Servo *servo,
+    uint8_t target_angle,
+    uint64_t duration_ms,
+    double (*easing_function)(double),
+    TickType_t (*ticker)()
+);
 Servo servo_init(
-	TIM_HandleTypeDef *timer,
-	uint32_t channel,
-	uint8_t min,
-	uint8_t max
+    TIM_HandleTypeDef *timer,
+    uint32_t channel,
+    uint8_t min,
+    uint8_t max
 );
 void servo_reset(volatile Servo *servo);
 void servo_rotate(volatile Servo *servo, uint8_t angle);
-uint8_t servo_angle(const volatile Servo *servo);
 
 #endif /* INC_SERVO_H_ */

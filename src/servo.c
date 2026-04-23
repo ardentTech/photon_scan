@@ -49,15 +49,15 @@ uint8_t servo_angle(const volatile Servo *servo) {
 void servo_ease_to(
         volatile Servo *servo,
         const uint8_t target_angle,
-        const uint64_t duration_ms,
+        const uint16_t duration_ms,
         double (*easing_function)(double),
-        TickType_t (*ticker)()
+        uint32_t (*ticker)()
     ) {
     uint32_t ms_since_start = 0;
     //double x = 0.0;
     const uint8_t start_angle = servo_angle(servo);
     uint8_t next_angle = 0;
-    const TickType_t ms_at_start = ticker();
+    const uint32_t ms_at_start = ticker();
     //printf("ms_at_start: %lu\r\n", ms_at_start);
 
     //printf("\r\n");

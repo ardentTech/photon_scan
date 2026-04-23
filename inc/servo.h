@@ -19,9 +19,9 @@ uint8_t servo_angle(const volatile Servo *servo);
 void servo_ease_to(
     volatile Servo *servo,
     uint8_t target_angle,
-    uint64_t duration_ms,
+    uint16_t duration_ms,
     double (*easing_function)(double),
-    TickType_t (*ticker)()
+    uint32_t (*ticker)()
 );
 Servo servo_init(
     TIM_HandleTypeDef *timer,

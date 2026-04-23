@@ -11,8 +11,8 @@ typedef enum {
 	TILT_REVERSE,
 } Step;
 
-static void servo_forward(volatile Servo *servo, TickType_t (*ticker)());
-static void servo_reverse(volatile Servo *servo, TickType_t (*ticker)());
+static void servo_forward(volatile Servo *servo, uint32_t (*ticker)());
+static void servo_reverse(volatile Servo *servo, uint32_t (*ticker)());
 static void step(volatile Scanner *scanner, Step step);
 
 Step sequence[STEPS_PER_SEQUENCE] = {
@@ -117,13 +117,13 @@ static void step(volatile Scanner *scanner, Step step) {
 }
 
 // Increases the angle of rotation for a servo.
-static void servo_forward(volatile Servo *servo, TickType_t (*ticker)()) {
+static void servo_forward(volatile Servo *servo, uint32_t (*ticker)()) {
 	//servo_rotate(servo, servo_angle(servo) + DEGREES_PER_STEP);
     servo_ease_to(servo, servo_angle(servo) + DEGREES_PER_STEP, 5000, cubic, ticker);
 }
 
 // Decreases the angle of rotation for a servo.
-static void servo_reverse(volatile Servo *servo, TickType_t (*ticker)()) {
+static void servo_reverse(volatile Servo *servo, uint32_t (*ticker)()) {
 	//servo_rotate(servo, servo_angle(servo) - DEGREES_PER_STEP);
     servo_ease_to(servo, servo_angle(servo) - DEGREES_PER_STEP, 5000, cubic, ticker);
 }

@@ -3,6 +3,8 @@ This project is the result of my initial foray into the STM32, C and FreeRTOS wo
 implement the "brains" behind a smart solar tracking system, albeit (currently) without the associated solar power
 generation system.
 
+![Architecture](/assets/software_arch.png)
+
 ## Hardware
 - [STM32 Nucleo-F767ZI](https://www.digikey.com/en/products/detail/stmicroelectronics/NUCLEO-F767ZI/6004740?s=N4IgTCBcDaIHIFcDGAbApgewLQDEDsAbHgFoCSIAugL5A)
 - [Pan-Tilt kit](https://www.adafruit.com/product/1967)
@@ -14,6 +16,7 @@ generation system.
 - Jumper cables
 
 ## System Overview
+
 ### Servos
 - The two Tower SG90 servos of the pan-tilt mechanism rely on two TIM3 channels for a consistent 50Hz PWM signal.
 - The duty cycles of the PWM signals are manipulated to precisely position the servos within their respective ranges of travel.

@@ -74,7 +74,7 @@ void green_led_toggle(void);
 void red_led_toggle(void);
 void scanner_task(void *argument);
 void scanner_init_task(void *argument);
-TickType_t ticks_to_ms(void);
+uint32_t ticks_to_ms(void);
 
 int main(void) {
     mpu_config();
@@ -96,7 +96,7 @@ int main(void) {
     blueBtnTaskHandle = osThreadNew(blue_btn_task, NULL, &blue_btn_task_attributes);
     scanner_task_handle = osThreadNew(scanner_task, NULL, &scanner_task_attributes);
 
-    printf("start scheduler...\r\n");
+    printf("starting scheduler...\r\n");
     osKernelStart();
     while (1) { }
 }
@@ -126,7 +126,6 @@ void blue_btn_task(void *argument) {
 }
 
 void blue_led_toggle(void) {
-    //printf("%lu\r\n", ticks_to_ms());
     HAL_GPIO_TogglePin(GPIOB, LD2_Pin);
 }
 
@@ -177,7 +176,7 @@ void start_blue_led_task(void *argument) {
     }
 }
 
-TickType_t ticks_to_ms(void) {
+uint32_t ticks_to_ms(void) {
     return pdTICKS_TO_MS(xTaskGetTickCount());
 }
 
